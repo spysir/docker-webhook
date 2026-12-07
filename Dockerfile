@@ -3,7 +3,7 @@ FROM        golang:alpine AS build
 LABEL       org.opencontainers.image.authors="almir@dzinovic.net"
 WORKDIR     /go/src/github.com/adnanh/webhook
 ENV         WEBHOOK_VERSION=2.8.3
-RUN         apk add --update -t build-deps curl libc-dev gcc libgcc
+RUN         apk add --update -t build-deps curl libc-dev gcc libgcc docker-cli docker-cli-compose
 RUN         curl -L --silent -o webhook.tar.gz https://github.com/adnanh/webhook/archive/${WEBHOOK_VERSION}.tar.gz && \
             tar -xzf webhook.tar.gz --strip 1
 RUN         go mod download
@@ -17,5 +17,5 @@ COPY        --from=build /usr/local/bin/webhook /usr/local/bin/webhook
 WORKDIR     /etc/webhook
 VOLUME      ["/etc/webhook"]
 EXPOSE      9000
-USER        webhook
+USER        root
 ENTRYPOINT  ["/usr/local/bin/webhook"]
